@@ -175,10 +175,10 @@ async function demarre() {
     const c = document.createElement('canvas'), W = c.width = Math.min(2048, toile.width), H = c.height = Math.round(W * innerHeight / innerWidth), x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     const pose = (mot, cx, y, larg) => { x.font = '100px Marcellus, serif'; x.font = `${100 * larg / x.measureText(mot).width}px Marcellus, serif`; x.fillText(mot, cx, y); };
-    const A = innerWidth / innerHeight; if (F.haut && A < .6) { pose('TAJ’IN', W * .5, H * .178, W * .64); pose('DARNA', W * .5, H * .262, W * .70); }
+    const A = innerWidth / innerHeight; const ech = Math.min(1, 1 / A / 2.05); if (F.haut && A < .6) { pose('TAJ’IN', W * .5, H * .205, W * .66 * ech); pose('DARNA', W * .5, H * .292, W * .72 * ech); }
     else {
-      x.font = '100px Marcellus, serif'; const g = x.measureText('TAJ’IN').width, d = x.measureText('DARNA').width, vide = F.haut ? H * .118 : Math.max(H * .155, W * .05);
-      const t = Math.min(100 * (W * .465 - vide / 2) / Math.max(g, d), H * .26); x.font = `${t}px Marcellus, serif`; const y = F.haut ? H * .292 : H * (.314 + .024 * borne((W / H - .9) / .8));
+      x.font = '100px Marcellus, serif'; const g = x.measureText('TAJ’IN').width, d = x.measureText('DARNA').width, vide = F.haut ? H * .135 : Math.max(H * .205, W * .06);
+      const t = Math.min(100 * (W * .465 - vide / 2) / Math.max(g, d), H * .26); x.font = `${t}px Marcellus, serif`; const y = F.haut ? H * (.46 - .172 * A) : H * (.314 + .024 * borne((W / H - .9) / .8));
       // les deux mots encadrent le bouton du couvercle, bien centre dans la page
       x.textAlign = 'right'; x.fillText('TAJ’IN', W * .5 - vide / 2, y); x.textAlign = 'left'; x.fillText('DARNA', W * .5 + vide / 2, y);
     }
@@ -228,7 +228,7 @@ async function demarre() {
     gl.uniform1f(U.uVoile, pas(.525, .625, p) * (1 - pas(.645, .81, p))); gl.uniform1f(U.uBascule, p > .635 ? 1 : 0);
     gl.uniform1f(U.uAvance, pas(.60, 1.02, p)); gl.uniform1f(U.uNuit, pas(.84, 1, p));
     gl.drawArrays(gl.TRIANGLES, 0, 3); if (i0 >= 0 && !peint) { peint = true; toile.classList.add('peint'); }
-    const tn = p > .552 && p < .70 ? 'brume' : 'nuit'; if (voyage.dataset.ton !== tn) voyage.dataset.ton = tn;
+    const tn = p > .578 && p < .70 ? 'brume' : 'nuit'; if (voyage.dataset.ton !== tn) voyage.dataset.ton = tn;
     for (const x of textes) x.el.classList.toggle('vu', p >= x.de && p < x.a);
   }
   requestAnimationFrame(dessine);
