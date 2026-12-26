@@ -101,13 +101,16 @@ a{color:inherit}
 .fleche:hover{background:var(--creme);color:var(--brique)}
 .fleche svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vers{text-align:center;margin-top:18px}
-/* ---- le the ---- */
-.the{height:420vh;background:#1a0f09}
+/* ---- le fil d'or ---- */
+.the{height:680vh;background:#080402}
 #the{position:absolute;inset:0;width:100%;height:100%}
-.the .scene{background:#1a0f09}
-.the .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(20 9 4/.82),rgb(20 9 4/.55) 9%,transparent 24%),linear-gradient(90deg,rgb(20 9 4/.72),rgb(20 9 4/.30) 38%,transparent 58%)}
-.the1{z-index:1;left:var(--marge);top:50%;translate:0 -50%;width:min(31rem,40vw)}
-.the1 h2{font-size:clamp(2.4rem,5vw,4.9rem)}
+.the .scene{background:#080402}
+.the .scene::before,.the .scene::after{content:"";position:absolute;inset:0;pointer-events:none}
+.the .scene::before{z-index:1;opacity:var(--fin,1);background:linear-gradient(180deg,rgb(8 4 2/.80),rgb(8 4 2/.42) 8%,transparent 20%)}
+.the .scene::after{opacity:var(--v2,0);background:linear-gradient(90deg,rgb(8 4 2/.86),rgb(8 4 2/.5) 34%,transparent 54%)}
+.the1{z-index:2;left:auto;right:var(--marge);top:50%;translate:0 -50%;width:min(27vw,28rem)}
+.the2{left:var(--marge);right:auto;width:min(31rem,38vw)}
+.the1 h2{font-size:clamp(2.2rem,4.1vw,4.4rem)}.the2 h2{font-size:clamp(2.4rem,5vw,4.9rem)}
 .the1 p{margin-top:20px;font-size:clamp(1.1rem,1.45vw,1.35rem);max-width:26ch}.the1 .prix{font-weight:650;margin-top:10px}
 .the1 ul{margin-top:26px;font-size:1.15rem}.the1 li{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid rgb(246 232 208/.35)}
 /* ---- les lieux ---- */
@@ -207,7 +210,7 @@ body.carte{background:#f8e3d2;color:var(--encre)}
 .fin-carte{margin-top:70px}.fin-carte .btn{color:#fff}
 @media (max-width:1140px){.liens,.top>.langues{display:none}.ouvre{display:block}.top .btn{margin-left:auto}}
 @media (max-width:820px){
-  .voyage{height:540vh}.the{height:340vh}.galerie{height:560vh}
+  .voyage{height:540vh}.the{height:520vh}.galerie{height:560vh}
   .formules p{grid-column:1/-1}
   .propos-img{padding:0 14% 16% 0}
   .trouver{height:auto;min-height:0;padding:104px var(--marge) 74px;display:flex;flex-direction:column}
@@ -218,8 +221,8 @@ body.carte{background:#f8e3d2;color:var(--encre)}
   .matin,.propos,.lieux,.resa,.rubrique{grid-template-columns:minmax(0,1fr)}
   .matin{padding-top:104px}.matin-img .relief{aspect-ratio:1/1.1}
   .manege{height:86vw;max-height:56vh}.legende{grid-template-columns:1fr 1fr;gap:10px 18px}.legendes{grid-column:1/-1;grid-row:1;min-height:9.4rem}.fleche[data-pas="-1"]{justify-self:end}
-  .the .scene::after{background:linear-gradient(180deg,rgb(20 9 4/.75),transparent 20%),linear-gradient(0deg,rgb(20 9 4/.86),rgb(20 9 4/.5) 34%,transparent 58%)}
-  .the1{top:auto;translate:none;bottom:max(30px,env(safe-area-inset-bottom));right:var(--marge);width:auto}.the1 p{margin-top:12px}.the1 ul{margin-top:14px}.the1 li{padding:11px 0}
+  .the .scene::after{opacity:max(var(--v1,1),var(--v2,0));background:linear-gradient(0deg,rgb(8 4 2/.92),rgb(8 4 2/.62) 30%,transparent 56%)}
+  .the1{top:auto;translate:none;bottom:max(30px,env(safe-area-inset-bottom));left:var(--marge);right:var(--marge);width:auto}.the1 p{margin-top:12px}.the1 ul{margin-top:14px}.the1 li{padding:11px 0}
   .lieux{display:flex;flex-direction:column;align-items:stretch;gap:0}.lieux-txt{display:contents}.lieux h2{order:0}.lieux-img{order:1;position:sticky;z-index:2;top:calc(72px + env(safe-area-inset-top));aspect-ratio:auto;height:min(44svh,92vw);margin-top:22px}.onglets{order:2;margin-top:10px}
   .propos .fete .btn{width:100%;justify-content:center}.pied p{margin:0;width:100%}
   .rubrique li img{width:76px;height:76px}
@@ -240,3 +243,6 @@ body.carte{background:#f8e3d2;color:var(--encre)}
 .affiche img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;filter:brightness(1.32) saturate(1.1)}
 #gl{opacity:0;transition:opacity .45s}#gl.peint{opacity:1}
 .tirage img{opacity:0;transition:opacity .4s}.tirage[data-pret] img{opacity:1}
+
+/* « A propos » arrive par-dessus la fin du the, deja verte */
+.propos{position:relative;z-index:2;margin-top:-32vh}

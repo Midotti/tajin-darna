@@ -102,14 +102,14 @@ ${pied}<script type="module" src="${b}js/site.js"></script>
   </section>
 
   <section class="the" data-ton="the">
-    <div class="scene"><canvas id="the" aria-hidden="true"></canvas>
-      <div class="texte the1" data-de=".04" data-a=".55"><h2>${t(T.the[0])}</h2><p>${t(T.the[1])}</p><p class="prix">${t(parNom('Thé').nom)}, ${parNom('Thé').prix} DH</p></div>
-      <div class="texte the1" data-de=".62" data-a="2"><h2>${t(T.the[2])}</h2><ul>${avec.map((x) => `<li><span>${t(x.nom)}</span><b>${x.prix} DH</b></li>`).join('')}</ul></div>
+    <div class="scene"><canvas id="the" role="img" aria-label="${h(brut(T.serveur))}" data-mots="${h(brut(T.theMots))}" data-mots-larges="${h(brut(T.theMotsLarges))}"></canvas>
+      <div class="texte the1" data-de="-1" data-a=".20"><h2>${t(T.the[0])}</h2><p>${t(T.the[1])}</p><p class="prix">${t(parNom('Thé').nom)}, ${parNom('Thé').prix} DH</p></div>
+      <div class="texte the1 the2" data-de=".715" data-a=".905"><h2>${t(T.the[2])}</h2><ul>${avec.map((x) => `<li><span>${t(x.nom)}</span><b>${x.prix} DH</b></li>`).join('')}</ul></div>
     </div>
   </section>
 
   <section class="propos" id="a-propos" data-ton="propos">
-    <div class="propos-img"><img src="${b}assets/lieux/serveur.webp" alt="${h(brut(T.serveur))}" width="1200" height="1500" loading="lazy" decoding="async">${relief('lieux/service', brut(T.service))}</div>
+    <div class="propos-img"><img src="${b}assets/lieux/rez.webp" alt="${h(brut(T.maison))}" width="1024" height="1024" loading="lazy" decoding="async">${relief('lieux/service', brut(T.service))}</div>
     <div class="propos-txt"><h2>${t(T.propos[0])}</h2><p class="chapo">${t(T.propos[1])}</p><p>${t(T.propos[2])}</p>
       <div class="fete"><p>${t(T.propos[3])}</p><a class="btn clair" href="https://wa.me/${INFOS.tel.slice(1)}?text=${encodeURIComponent(brut(T.proposMessage))}" target="_blank" rel="noopener">${t(T.propos[4])}</a></div></div>
   </section>
@@ -117,7 +117,7 @@ ${pied}<script type="module" src="${b}js/site.js"></script>
   <section class="lieux" id="lieux" data-ton="lieux">
     <div class="lieux-txt"><h2>${t(T.lieux[0])}</h2>
       <div class="onglets" role="tablist" aria-label="${t(T.nav[2])}">${T.lieux.slice(1).map((x, k) => `<button type="button" role="tab" id="o${k}" aria-controls="p${k}" aria-selected="${!k}"${k ? ' tabindex="-1"' : ''}><strong>${t(x[0])}</strong><span>${t(x[1])}</span></button>`).join('')}</div></div>
-    <div class="lieux-img">${['terrasse-jour', 'terrasse-nuit', 'salle', 'rez'].map((f, k) => `<div role="tabpanel" id="p${k}" aria-labelledby="o${k}"${k ? ' inert' : ' class="vu"'}>${relief('lieux/' + f, t(T.lieux[k + 1][0]))}</div>`).join('')}</div>
+    <div class="lieux-img">${['terrasse-jour', 'terrasse-nuit', 'salle', 'ombre'].map((f, k) => `<div role="tabpanel" id="p${k}" aria-labelledby="o${k}"${k ? ' inert' : ' class="vu"'}>${relief('lieux/' + f, t(T.lieux[k + 1][0]))}</div>`).join('')}</div>
   </section>
 
   <section class="trouver" id="trouver" data-ton="resa">

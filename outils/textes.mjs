@@ -24,6 +24,8 @@ export const T = {
   prec: ['Plat précédent', 'Previous dish', 'Plato anterior'], suiv: ['Plat suivant', 'Next dish', 'Plato siguiente'],
   touteCarte: ['Voir toute la carte', 'See the full menu', 'Ver toda la carta'],
   the: [['Le thé se verse de haut.', 'Tea is poured from up high.', 'El té se sirve desde lo alto.'], ['Plus la théière monte, plus la mousse est belle.', 'The higher the teapot, the finer the foam.', 'Cuanto más sube la tetera, mejor es la espuma.'], ['Et avec ça ?', 'And with that?', '¿Y para acompañar?']],
+  theMots: ['|THÉ;À|LA;MENTHE', 'MINT;|TEA', '|TÉ;A|LA;MENTA'], theMotsLarges: ['|THÉ;À LA|MENTHE', 'MINT|TEA', '|TÉ;A LA|MENTA'], // gauche|droite du filet
+  maison: ['La maison rose de Taj’in Darna, au bord de la place.', 'Taj’in Darna’s pink house, on the edge of the square.', 'La casa rosa de Taj’in Darna, al borde de la plaza.'],
   lieux: [['Trois ambiances, une seule adresse.', 'Three settings, one address.', 'Tres ambientes, una sola dirección.'],
     [['La terrasse, le jour', 'The rooftop by day', 'La terraza, de día'], ['La place d’un côté, les toits de la médina de l’autre.', 'The square on one side, the medina rooftops on the other.', 'La plaza a un lado, los tejados de la medina al otro.']],
     [['La terrasse, le soir', 'The rooftop by night', 'La terraza, de noche'], ['Les lanternes s’allument et les étals fument en contrebas.', 'The lanterns light up and the food stalls smoke below.', 'Se encienden los faroles y los puestos humean abajo.']],
