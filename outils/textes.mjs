@@ -39,6 +39,7 @@ export const T = {
   proposMessage: ["Bonjour, je voudrais organiser un événement chez Taj'in Darna.", "Hello, I would like to plan an event at Taj'in Darna.", "Hola, me gustaría organizar un evento en Taj'in Darna."],
   service: ['Une assiette traverse la terrasse, portée à bout de bras.', 'A plate crosses the rooftop, carried at arm’s length.', 'Un plato cruza la terraza en la mano de un camarero.'],
   trouver: [['Suivez la vapeur.', 'Follow the steam.', 'Sigue el vapor.'], ['Au 50, place Jemaa el-Fna, juste à côté du petit minaret.', 'At 50 Jemaa el-Fna square, right next to the small minaret.', 'En el 50 de la plaza Jemaa el-Fna, justo al lado del pequeño minarete.']],
+  attente: ['La maquette arrive…', 'The model is loading…', 'La maqueta está llegando…'],
   question: ['D’où partez-vous ?', 'Where do you start?', '¿Desde dónde sales?'],
   depuis: { koutoubia: ['depuis la Koutoubia', 'from the Koutoubia', 'desde la Koutoubia'], souks: ['depuis les souks', 'from the souks', 'desde los zocos'], taxis: ['depuis les petits taxis', 'from the taxi rank', 'desde la parada de taxis'], bahia: ['depuis le palais Bahia', 'from Bahia Palace', 'desde el palacio de la Bahía'] },
   arrive: ['Vous y êtes !', 'You made it!', '¡Ya has llegado!'],

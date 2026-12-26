@@ -3,6 +3,9 @@
 const RACINE = new URL('../', import.meta.url).href;
 const sec = document.querySelector('.trouver');
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// un départ touché avant que la maquette soit prête n'est pas perdu : il part dès qu'elle arrive
+let demande = null;
+if (sec) for (const b of sec.querySelectorAll('.departs button')) b.addEventListener('click', () => { if (sec.classList.contains('pret')) return; demande = b.dataset.k; for (const x of sec.querySelectorAll('.departs button')) x.setAttribute('aria-pressed', x === b); sec.classList.add('demande'); });
 if (sec) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); monte().catch((x) => { console.error(x); sec.classList.add('sans3d'); }); } }, { rootMargin: '160% 0%' }).observe(sec);
 
 async function monte() {
@@ -146,5 +149,5 @@ async function monte() {
     cam.position.set(vue.x + Math.sin(vue.az) * Math.cos(vue.el) * vue.d, Math.sin(vue.el) * vue.d, vue.z + Math.cos(vue.az) * Math.cos(vue.el) * vue.d); cam.lookAt(vue.x, 16, vue.z); vap.rotation.y = vue.az; R.render(sc, cam);
     for (const x of eti) { v.copy(x.p); if (x.k === 'resto') v.y = HE + (LG.h * ech + 3) * (1 + .16 * arrive); v.project(cam); const X = (v.x * .5 + .5) * L, Y = (.5 - v.y * .5) * H, o = v.z < 1 && X > 50 && X < L - 50 && Y > (etroit ? (sec.dataset.etat === 'choix' ? texte.offsetTop + texte.offsetHeight + 34 : 126) : 90) && Y < (etroit ? quai.offsetTop - 6 : H - 30) && (etroit || X > L * .44 || x.k === 'resto'); x.el.style.transform = `translate(-50%,-100%) translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; x.el.classList.toggle('vu', o); }
   }
-  choix(); sec.classList.add('pret');
+  choix(); sec.classList.add('pret'); sec.classList.remove('demande'); if (demande) part(demande);
 }

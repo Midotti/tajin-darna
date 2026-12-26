@@ -130,7 +130,8 @@ ${pied}<script type="module" src="${b}js/site.js"></script>
     <div class="lieux-img">${['terrasse-jour', 'terrasse-nuit', 'salle', 'ombre'].map((f, k) => `<div role="tabpanel" id="p${k}" aria-labelledby="o${k}"${k ? ' inert' : ' class="vu"'}>${relief('lieux/' + f, t(T.lieux[k + 1][0]))}</div>`).join('')}</div>
   </section>
 
-  <section class="trouver" id="trouver" data-ton="resa">
+  <section class="trouver" id="trouver" data-ton="resa" data-etat="choix">
+    <p class="attente" role="status">${t(T.attente)}</p>
     <canvas tabindex="0" role="img" aria-label="${h(brut(T.maquette))}"></canvas>
     <div class="etiquettes" aria-hidden="true">${Object.entries(T.departs).map(([k, x]) => `<span class="etiquette" data-k="${k}">${t(x)}</span>`).join('')}<span class="etiquette resto" data-k="resto"><i></i></span></div>
     <div class="trouver-txt"><h2>${t(T.trouver[0])}</h2><p class="chapo">${t(T.trouver[1])}</p></div>
