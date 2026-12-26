@@ -9,6 +9,16 @@ const SITE = (process.env.SITE || '').replace(/\/?$/, '/').replace(/^\/$/, ''), 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHEM = JSON.parse(readFileSync(join(racine, 'assets/place.json'))).c;
 const min = (k) => Math.round(CHEM[k].m / 75); // 4,5 km/h
+const DEP = { koutoubia: '31.624150,-7.993050', souks: '31.627933,-7.988079', taxis: '31.624138,-7.991612', bahia: '31.62162,-7.98330' };
+const trajet = (k) => INFOS.trajet + '&origin=' + encodeURIComponent(DEP[k]);
+const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONES = {
+  koutoubia: ic('<path d="M7 21V9h10v12M9.5 9V5h5v4M12 5V2.5M5 21h14M10.5 21v-4a1.5 1.5 0 013 0v4M9.5 12.5h5"/>'),
+  souks: ic('<path d="M3 10h18l-1.6 9.2a1.5 1.5 0 01-1.5 1.3H6.1a1.5 1.5 0 01-1.5-1.3zM7 10c0-4 2-6.5 5-6.5S17 6 17 10M9 13.5v4M12 13.5v4M15 13.5v4"/>'),
+  taxis: ic('<path d="M4 17v-4.2l2-5A2 2 0 017.9 6.5h8.2A2 2 0 0118 7.800l2 5V17zM4.500 12.500h15M9.500 6.500v-2h5v2M6 17v2M18 17v2M7.200 14.800h1.300M15.500 14.800h1.300"/>'),
+  bahia: ic('<path d="M3 21V8.500L12 3l9 5.500V21M2 21h20M8.500 21v-6a3.500 3.500 0 017 0v6M7 11h.01M17 11h.01"/>'),
+  ici: ic('<path d="M12 21.500s6.500-6 6.500-11a6.500 6.500 0 10-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10.500" r="2.300"/>'),
+};
 const plats = CARTE.flatMap((c) => c.plats);
 const parNom = (n) => plats.find((x) => x.nom[0] === n);
 const h = (s) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;');
@@ -123,9 +133,12 @@ ${pied}<script type="module" src="${b}js/site.js"></script>
   <section class="trouver" id="trouver" data-ton="resa">
     <canvas tabindex="0" role="img" aria-label="${h(brut(T.maquette))}"></canvas>
     <div class="etiquettes" aria-hidden="true">${Object.entries(T.departs).map(([k, x]) => `<span class="etiquette" data-k="${k}">${t(x)}</span>`).join('')}<span class="etiquette resto" data-k="resto"><i></i></span></div>
-    <div class="trouver-txt"><h2>${t(T.trouver[0])}</h2><p class="chapo">${t(T.trouver[1])}</p>
-      <div class="departs">${Object.entries(T.departs).map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="false"><strong>${t(x)}</strong><span>${min(k)} ${t(T.apied)}</span></button>`).join('')}</div>
-      <a class="btn plein" href="${INFOS.trajet}" target="_blank" rel="noopener">${t(T.position)}</a></div>
+    <div class="trouver-txt"><h2>${t(T.trouver[0])}</h2><p class="chapo">${t(T.trouver[1])}</p></div>
+    <div class="quai">
+      <div class="choix"><div class="choix-tete"><h3 id="question">${t(T.question)}</h3><a class="ici" href="${INFOS.trajet}" target="_blank" rel="noopener">${ICONES.ici}${t(T.maPosition)}</a></div>
+        <div class="departs" role="group" aria-labelledby="question">${Object.entries(T.departs).map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="false" data-arrivee="${h(min(k) + ' ' + brut(T.apied) + ' ' + brut(T.depuis[k]))}" data-carte="${h(trajet(k))}">${ICONES[k]}<span><strong>${t(x)}</strong><small>${min(k)} ${t(T.apied)}</small></span></button>`).join('')}</div></div>
+      <div class="arrivee" role="status" hidden><p><strong>${t(T.arrive)}</strong><span></span></p><div><a class="btn plein" href="${INFOS.trajet}" target="_blank" rel="noopener">${t(T.ouvrirMaps)}</a><button type="button" class="btn autre">${t(T.autre)}</button></div></div>
+    </div>
     <p class="credit"><span>${t(T.glisser)}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
   </section>
 

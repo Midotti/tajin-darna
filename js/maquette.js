@@ -96,11 +96,11 @@ async function monte() {
 
   await souffle();
   /* les chemins de lumière */
-  const chemins = {}; const uP = { value: 0 };
+  const LC = innerWidth < 820 ? 4.6 : 3.6, chemins = {}; const uP = { value: 0 };
   for (const [k, c] of Object.entries(D.c)) {
     const q = paires(c.p); const cour = new T.CurvePath(); for (let i = 1; i < q.length; i++) cour.add(new T.LineCurve3(new T.Vector3(q[i - 1][0], 0, q[i - 1][1]), new T.Vector3(q[i][0], 0, q[i][1])));
     const n = Math.round(c.m / 2.5), pts = cour.getSpacedPoints(n); for (let t = 0; t < 5; t++) for (let i = 1; i < n; i++) pts[i].lerp(pts[i - 1].clone().add(pts[i + 1]).multiplyScalar(.5), .5);
-    const P = [], A = []; for (let i = 0; i <= n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l * 3.4, nz = (b.x - a.x) / l * 3.4; P.push(pts[i].x + nx, 1.3, pts[i].z + nz, pts[i].x - nx, 1.3, pts[i].z - nz); A.push(i / n, 1, i / n, -1); } const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    const P = [], A = []; for (let i = 0; i <= n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l * LC, nz = (b.x - a.x) / l * LC; P.push(pts[i].x + nx, 1.3, pts[i].z + nz, pts[i].x - nx, 1.3, pts[i].z - nz); A.push(i / n, 1, i / n, -1); } const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('a', new T.Float32BufferAttribute(A, 2)); g.setIndex(I); const gr = new T.Group(); gr.visible = false;
     for (const cache of [true, false]) { const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: !cache, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uP, uT: horloge, n: { value: c.m }, o: { value: cache ? .42 : 1 } }, vertexShader: 'attribute vec2 a; varying vec2 v; void main(){ v=a; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float uP,uT,n,o; void main(){ float vu=step(v.x,uP); float c=smoothstep(1.,.0,abs(v.y)); float d=.55+.45*smoothstep(.35,.5,abs(fract(v.x*n/15.-uT*.9)-.5)); float t=exp(-(uP-v.x)*n/26.); gl_FragColor=vec4(mix(vec3(1.,.56,.16),vec3(1.,.93,.78),clamp(t+c*c*.4,0.,1.))*(c*c*1.15*d+t*c*1.6)*vu*o,1.); }' })); o.renderOrder = 3; gr.add(o); }
     sc.add(gr); chemins[k] = { gr, pts, m: c.m };
@@ -110,32 +110,41 @@ async function monte() {
   /* étiquettes */
   const eti = [...sec.querySelectorAll('.etiquette')].map((el) => { const k = el.dataset.k, p = k === 'resto' ? new T.Vector3(rx, HR + 31, rz) : k === 'koutoubia' ? new T.Vector3(D.k[0] + 27, 84, -D.k[1] - 24) : new T.Vector3(chemins[k].pts[0].x, 15, chemins[k].pts[0].z); return { el, p, k }; });
 
-  /* caméra : tourne au doigt, suit la lumière */
-  const but = { x: -70, z: 10, d: 520, az: -.62, el: .60 }, vue = { ...but, d: 760, el: .82 }; let choisi = null, debut = 0, tourne = 0, tire = null, etroit = false, arrive = 0;
-  const boutons = [...sec.querySelectorAll('.departs button')];
+  /* trois temps : « choix » (on regarde la place), « route » (la lumière avance), « arrive » */
+  const LARGE = { x: -70, z: 10, d: 500, az: -.62, el: .62 }, HAUT = { x: -38, z: -6, d: 400, az: -.50, el: .74 };
+  const but = { ...LARGE }, vue = { ...LARGE, d: 760, el: .86 }; let choisi = null, debut = 0, tourne = 0, tire = null, etroit = false, arrive = 0, decal = 0;
+  const boutons = [...sec.querySelectorAll('.departs button')], fin = sec.querySelector('.arrivee'), texte = sec.querySelector('.trouver-txt'), quai = sec.querySelector('.quai');
+  const etat = (e) => { sec.dataset.etat = e; fin.hidden = e !== 'arrive'; };
+  const vise = (az) => { while (az - vue.az > Math.PI) az -= 2 * Math.PI; while (az - vue.az < -Math.PI) az += 2 * Math.PI; but.az = az; tourne = 0; };
   function part(k) {
-    choisi = k; debut = performance.now(); tourne = 0; arrive = 0; for (const c in chemins) chemins[c].gr.visible = c === k; boutons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k)); eti.forEach((e) => e.el.classList.toggle('choisi', e.k === k));
-    const a = chemins[k].pts[0]; let az = Math.atan2(a.x - rx, a.z - rz) + .42; while (az - vue.az > Math.PI) az -= 2 * Math.PI; while (az - vue.az < -Math.PI) az += 2 * Math.PI; but.az = az;
+    choisi = k; debut = performance.now(); arrive = 0; for (const c in chemins) chemins[c].gr.visible = c === k; boutons.forEach((b) => { b.setAttribute('aria-pressed', b.dataset.k === k); b.style.setProperty('--p', 0); }); eti.forEach((e) => e.el.classList.toggle('choisi', e.k === k));
+    const a = chemins[k].pts[0]; vise(Math.atan2(a.x - rx, a.z - rz) + (etroit ? .14 : .42)); etat('route');
   }
-  boutons.forEach((b) => (b.onclick = () => part(b.dataset.k)));
+  function choix() { choisi = null; uP.value = 0; tete.visible = false; lampe.intensity = 0; for (const c in chemins) chemins[c].gr.visible = false; boutons.forEach((b) => b.setAttribute('aria-pressed', false)); eti.forEach((e) => e.el.classList.remove('choisi')); Object.assign(but, etroit ? HAUT : LARGE); vise(but.az); etat('choix'); }
+  function arrivee() { const b = boutons.find((x) => x.dataset.k === choisi); fin.querySelector('span').textContent = b.dataset.arrivee; fin.querySelector('a').href = b.dataset.carte; etat('arrive'); }
+  boutons.forEach((b) => (b.onclick = () => part(b.dataset.k))); sec.querySelector('.autre').onclick = () => { choix(); boutons[0].focus({ preventScroll: true }); };
+  eti.forEach((e) => { if (e.k !== 'resto') e.el.onclick = () => part(e.k); });
   toile.addEventListener('pointerdown', (e) => { tire = { x: e.clientX, t: tourne }; toile.setPointerCapture(e.pointerId); });
   toile.addEventListener('pointermove', (e) => { if (tire) tourne = tire.t - (e.clientX - tire.x) * .006; }); for (const n of ['pointerup', 'pointercancel']) toile.addEventListener(n, () => (tire = null));
   toile.addEventListener('keydown', (e) => { const d = { ArrowLeft: -.25, ArrowRight: .25 }[e.key]; if (d) { tourne += d; e.preventDefault(); } });
 
   let L = 0, H = 0, q = Math.min(devicePixelRatio || 1, leger ? 1.5 : 1.75);
-  const taille = () => { L = toile.clientWidth; H = toile.clientHeight; if (!L) return; etroit = L < 820; R.setPixelRatio(q); R.setSize(L, H, false); cam.aspect = L / H; cam.fov = etroit ? 44 : 32; if (etroit) cam.setViewOffset(L, H, 0, H * .02, L, H); else cam.setViewOffset(L, H, -L * .15, 0, L, H); cam.updateProjectionMatrix(); };
+  const taille = () => { L = toile.clientWidth; H = toile.clientHeight; if (!L) return; const e = L < 820; if (e !== etroit) { etroit = e; if (!choisi) Object.assign(but, e ? HAUT : LARGE); } R.setPixelRatio(q); R.setSize(L, H, false); cam.aspect = L / H; cam.fov = etroit ? 48 : 32; if (!etroit) cam.setViewOffset(L, H, -L * .15, 0, L, H); cam.updateProjectionMatrix(); };
   addEventListener('resize', taille); taille(); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
   await souffle(); for (const c in chemins) chemins[c].gr.visible = true; cam.position.set(-300, 420, 520); cam.lookAt(-60, 0, 0); try { await R.compileAsync(sc, cam); } catch { /* compilation au premier affichage */ } await souffle(); R.render(sc, cam); for (const c in chemins) chemins[c].gr.visible = false;
   const v = new T.Vector3(), doux = (x) => x * x * (3 - 2 * x); let vu = false, avant = 0, lents = 0;
-  new IntersectionObserver(([e]) => { const a = e.isIntersecting; if (a && !vu) { vu = true; avant = performance.now(); requestAnimationFrame(image); } vu = a; if (a && !choisi && e.intersectionRatio > .45) setTimeout(() => choisi || part('koutoubia'), 500); }, { threshold: [0, .5] }).observe(toile);
+  new IntersectionObserver(([e]) => { const a = e.isIntersecting; if (a && !vu) { vu = true; avant = performance.now(); requestAnimationFrame(image); } vu = a; }).observe(toile);
   function image(t) {
     if (!vu) return; requestAnimationFrame(image); const dt = Math.min(.05, (t - avant) / 1000); lents = Math.max(0, lents + (t - avant > 30 ? 1 : -1)); avant = t; if (lents > 50 && q > .8) { q *= .8; lents = 0; taille(); } horloge.value = calme ? 8 : t / 1000;
-    if (choisi) { const c = chemins[choisi], p = calme ? 1 : doux(Math.min(1, Math.max(0, (t - debut - 900) / (2600 + c.m * 5)))); uP.value = p; const f = p * (c.pts.length - 1), i = Math.min(c.pts.length - 2, f | 0); v.copy(c.pts[i]).lerp(c.pts[i + 1], f - i); tete.visible = p < 1; tete.position.set(v.x, 3, v.z); lampe.position.set(v.x, 9, v.z); lampe.intensity = p < 1 ? 900 : 0;
-      const w = p * .8; but.x = v.x * (1 - w) + rx * w + (p < 1 ? (rx - v.x) * .28 * (1 - w) : 0); but.z = v.z * (1 - w) + rz * w + (p < 1 ? (rz - v.z) * .28 * (1 - w) : 0); if (p >= 1) { but.x = rx - 14; but.z = rz; } but.d = (etroit ? 1.18 : 1) * (p < 1 ? 310 + Math.min(400, c.m * .62) * (1 - p) ** 1.5 : etroit ? 195 : 270); but.el = .50 + .10 * (1 - p); arrive += ((p >= 1 ? 1 : 0) - arrive) * Math.min(1, dt * 1.6); }
+    if (choisi) { const c = chemins[choisi], p = calme ? 1 : doux(Math.min(1, Math.max(0, (t - debut - 900) / (2600 + c.m * 5)))); uP.value = p; const f = p * (c.pts.length - 1), i = Math.min(c.pts.length - 2, f | 0); v.copy(c.pts[i]).lerp(c.pts[i + 1], f - i); tete.visible = p < 1; boutons.find((b) => b.dataset.k === choisi).style.setProperty('--p', p.toFixed(3)); if (p >= 1 && sec.dataset.etat === 'route' && arrive > .25) arrivee(); tete.position.set(v.x, 3, v.z); lampe.position.set(v.x, 9, v.z); lampe.intensity = p < 1 ? 900 : 0;
+      const w = p * .8, D0 = Math.hypot(rx - v.x, rz - v.z) || 1, av = etroit ? Math.min(.5, but.d * .20 / D0) : .28; but.x = v.x * (1 - w) + rx * w + (p < 1 ? (rx - v.x) * av * (1 - w) : 0); but.z = v.z * (1 - w) + rz * w + (p < 1 ? (rz - v.z) * av * (1 - w) : 0); if (p >= 1) { but.x = rx - (etroit ? 6 : 14); but.z = rz; } but.d = etroit ? (p < 1 ? 245 + Math.min(430, c.m * .82) * (1 - p) ** 1.2 : 226 * Math.max(1, 430 / Math.max(200, quai.offsetTop - 70))) : (p < 1 ? 310 + Math.min(400, c.m * .62) * (1 - p) ** 1.5 : 270); but.el = etroit ? .60 + .16 * (1 - p) : .50 + .10 * (1 - p); arrive += ((p >= 1 ? 1 : 0) - arrive) * Math.min(1, dt * 1.6); }
     const e = 1 - Math.exp(-dt * (calme ? 60 : 2.1)); for (const k of ['x', 'z', 'd', 'el']) vue[k] += (but[k] - vue[k]) * e; vue.az += (but.az + tourne + (tire || calme ? 0 : Math.sin(t / 9000) * .10) - vue.az) * (tire ? .35 : e);
     enseigne.rotation.y = vue.az + (calme ? 0 : Math.sin(t / 1900) * .20) + (1 - Math.pow(1 - arrive, 3)) * Math.PI * 2; enseigne.scale.setScalar(ech * (1 + .16 * arrive)); or.emissiveIntensity = .46 + .26 * arrive; dansPlat.intensity = arrive * 260; force.value = .72 + arrive * .5; feu.intensity = 1900 * (.94 + .06 * Math.sin(t / 130) * Math.sin(t / 77));
+    if (!choisi) arrive += -arrive * Math.min(1, dt * 2);
+    // téléphone : l'image se centre dans la place laissée libre entre le titre et les boutons
+    if (etroit) { const ht = sec.dataset.etat === 'choix' ? texte.offsetTop + texte.offsetHeight : 70, bas = quai.offsetTop; decal += (H / 2 - (ht + bas) / 2 - decal) * (1 - Math.exp(-dt * 3)); cam.setViewOffset(L, H, 0, decal, L, H); }
     cam.position.set(vue.x + Math.sin(vue.az) * Math.cos(vue.el) * vue.d, Math.sin(vue.el) * vue.d, vue.z + Math.cos(vue.az) * Math.cos(vue.el) * vue.d); cam.lookAt(vue.x, 16, vue.z); vap.rotation.y = vue.az; R.render(sc, cam);
-    for (const x of eti) { v.copy(x.p); if (x.k === 'resto') v.y = HE + (LG.h * ech + 3) * (1 + .16 * arrive); v.project(cam); const X = (v.x * .5 + .5) * L, Y = (.5 - v.y * .5) * H, o = v.z < 1 && X > 50 && X < L - 50 && Y > (etroit ? 36 : 90) && Y < H - (etroit ? 14 : 30) && (etroit || X > L * .36 || x.k === 'resto'); x.el.style.transform = `translate(-50%,-100%) translate(${X.toFixed(1)}px,${(Y + toile.offsetTop).toFixed(1)}px)`; x.el.classList.toggle('vu', o); }
+    for (const x of eti) { v.copy(x.p); if (x.k === 'resto') v.y = HE + (LG.h * ech + 3) * (1 + .16 * arrive); v.project(cam); const X = (v.x * .5 + .5) * L, Y = (.5 - v.y * .5) * H, o = v.z < 1 && X > 50 && X < L - 50 && Y > (etroit ? (sec.dataset.etat === 'choix' ? texte.offsetTop + texte.offsetHeight + 34 : 126) : 90) && Y < (etroit ? quai.offsetTop - 6 : H - 30) && (etroit || X > L * .44 || x.k === 'resto'); x.el.style.transform = `translate(-50%,-100%) translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; x.el.classList.toggle('vu', o); }
   }
-  sec.classList.add('pret');
+  choix(); sec.classList.add('pret');
 }
