@@ -246,3 +246,6 @@ body.carte{background:#f8e3d2;color:var(--encre)}
 
 /* « A propos » arrive par-dessus la fin du the, deja verte */
 .propos{position:relative;z-index:2;margin-top:-32vh}
+
+/* le nom, dans la typographie du logo */
+.etiquette.resto{padding:9px 14px}.etiquette.resto i{display:block;width:clamp(112px,9vw,142px);aspect-ratio:520/127;background:currentColor;mask:url(assets/logo-nom.webp) center/contain no-repeat;-webkit-mask:url(assets/logo-nom.webp) center/contain no-repeat}

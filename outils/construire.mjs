@@ -122,7 +122,7 @@ ${pied}<script type="module" src="${b}js/site.js"></script>
 
   <section class="trouver" id="trouver" data-ton="resa">
     <canvas tabindex="0" role="img" aria-label="${h(brut(T.maquette))}"></canvas>
-    <div class="etiquettes" aria-hidden="true">${Object.entries(T.departs).map(([k, x]) => `<span class="etiquette" data-k="${k}">${t(x)}</span>`).join('')}<span class="etiquette resto" data-k="resto">Taj’in Darna</span></div>
+    <div class="etiquettes" aria-hidden="true">${Object.entries(T.departs).map(([k, x]) => `<span class="etiquette" data-k="${k}">${t(x)}</span>`).join('')}<span class="etiquette resto" data-k="resto"><i></i></span></div>
     <div class="trouver-txt"><h2>${t(T.trouver[0])}</h2><p class="chapo">${t(T.trouver[1])}</p>
       <div class="departs">${Object.entries(T.departs).map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="false"><strong>${t(x)}</strong><span>${min(k)} ${t(T.apied)}</span></button>`).join('')}</div>
       <a class="btn plein" href="${INFOS.trajet}" target="_blank" rel="noopener">${t(T.position)}</a></div>
