@@ -99,11 +99,11 @@ if (the) {
   const c = $('#the'), x = c.getContext('2d', { alpha: false }), mots = document.createElement('canvas'), mx = mots.getContext('2d'), textes = $$('.texte', the).map((el) => ({ el, de: +el.dataset.de, a: +el.dataset.a }));
   const F = { d: { n: 110, m0: 38, m1: 76 }, m: { n: 72, m0: 25, m1: 50 } }, pas = (a, b, v) => { const t = borne((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   let v, ms, cle, N, p = 0, dernier = '', actif = false;
-  const prepare = () => { const k = innerWidth / innerHeight < .85 ? 'm' : 'd', r = Math.min(devicePixelRatio || 1, 1.6); c.width = mots.width = Math.round(c.clientWidth * r); c.height = mots.height = Math.round(c.clientHeight * r); dernier = ''; if (k !== cle) { cle = k; v?.fin(); ms?.fin(); N = F[k].n; v = serie(`${RACINE}assets/fil/${k}`, N, 4); ms = serie(`${RACINE}assets/fil/${k}-masque`, F[k].m1 - F[k].m0 + 1, 3); } };
+  const prepare = () => { const k = innerWidth / innerHeight < .85 ? 'm' : 'd', r = Math.min(devicePixelRatio || 1, 1.6); c.width = mots.width = Math.round(c.clientWidth * r); c.height = mots.height = Math.round(c.clientHeight * r); dernier = ''; if (k !== cle) { cle = k; v?.fin(); ms?.fin(); N = F[k].n; ms = serie(`${RACINE}assets/fil/${k}-masque`, F[k].m1 - F[k].m0 + 1, 4, { vite: true }); v = serie(`${RACINE}assets/fil/${k}`, N, 4); } };
   const pose = (q, b, a = 1) => { const e = Math.max(c.width / b.width, c.height / b.height), w = b.width * e, h = b.height * e; q.globalAlpha = a; q.drawImage(b, (c.width - w) / 2, (c.height - h) / 2, w, h); q.globalAlpha = 1; };
   // les grandes lettres passent derrière le filet : le masque de l'image les découpe
   const lettres = (q, i) => {
-    const a = pas(.355, .43, q) * (1 - pas(.61, .68, q)); if (a <= 0) return; const k = i - F[cle].m0; ms.vise(k); let j = ms.avant(k + .5); if (j < 0) j = ms.apres(k); if (j < 0) return;
+    const a = pas(.355, .43, q) * (1 - pas(.61, .68, q)); if (a <= 0) return; const j = i - F[cle].m0; if (!ms.img(j)) return; // jamais la découpe d'une autre image
     // le filet sert de colonne : « gauche|droite » de part et d'autre, une ligne sans barre passe derrière
     const W = c.width, H = c.height, etroit = cle === 'm', L = (etroit ? c.dataset.mots : c.dataset.motsLarges).split(';').map((l) => l.split('|')), g = etroit ? .345 : .325, d = etroit ? .585 : .475, marge = .035;
     mx.clearRect(0, 0, W, H); mx.fillStyle = '#f8e2b8'; mx.textBaseline = 'alphabetic'; mx.font = '100px Marcellus, serif'; const larg = (m) => (m ? mx.measureText(m).width : 0);
@@ -114,8 +114,10 @@ if (the) {
   const boucle = () => {
     if (!actif) return; requestAnimationFrame(boucle);
     const cible = borne(-the.getBoundingClientRect().top / (the.offsetHeight - innerHeight)), cf = Math.round(cible * (N - 1)); p += calme ? cf - p : (cf - p) * .12; if (Math.abs(cf - p) < .004) p = cf;
-    v.vise(p); let i = v.avant(p), j = v.apres(p); if (i < 0) i = j; if (j < 0) j = i; const q = p / (N - 1);
-    if (i >= 0) { const f = j - i === 1 ? p - i : 0, s = `${i}|${j}|${f.toFixed(3)}|${q > .35 && q < .69 ? ms.avant(99) + '|' + q.toFixed(4) : ''}`; if (s !== dernier) { dernier = s; pose(x, v.img(i)); if (f > .01) pose(x, v.img(j), f); if (i >= F[cle].m0 && i <= F[cle].m1) lettres(q, i);
+    v.vise(p); let i = v.avant(p), j = v.apres(p); if (i < 0) i = j; if (j < 0) j = i; const q = p / (N - 1), { m0, m1 } = F[cle];
+    // tant que les lettres sont là, on ne montre qu'une image dont la découpe est arrivée
+    if (i >= m0 - 4 && i <= m1 + 4) { ms.vise(p - m0); if (i >= m0 && i <= m1 && q > .355 && q < .68 && !ms.img(i - m0)) for (let e = 1; e < 14; e++) { const n = [i - e, i + e].find((n) => v.img(n) && ms.img(n - m0)); if (n !== undefined) { i = j = n; break; } } }
+    if (i >= 0) { const f = j - i === 1 ? p - i : 0, s = `${i}|${j}|${f.toFixed(3)}|${q > .35 && q < .69 ? !!ms.img(i - m0) + '|' + q.toFixed(4) : ''}`; if (s !== dernier) { dernier = s; pose(x, v.img(i)); if (f > .01) pose(x, v.img(j), f); if (i >= F[cle].m0 && i <= F[cle].m1) lettres(q, i);
       const vert = pas(.915, .962, q); if (vert > 0) { x.globalAlpha = vert; x.fillStyle = '#1c3a2d'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1; } } }
     for (const t of textes) t.el.classList.toggle('vu', q >= t.de && q < t.a); the.style.setProperty('--fin', 1 - pas(.91, .955, q)); the.style.setProperty('--v1', 1 - pas(.16, .26, q)); the.style.setProperty('--v2', pas(.68, .74, q) * (1 - pas(.89, .93, q)));
   };
